@@ -39,6 +39,8 @@
 #include "pxr/usd/usd/prim.h"
 #include "pxr/usd/usd/variantSets.h"
 
+#include <set>
+
 /// This macro provides a very simple result code check
 #define CHECK_RESULT(expr)  { \
                                 Result = expr; \
@@ -67,11 +69,24 @@ class UsdReader
         static const std::string kMappingSchemeOptions;
 
     protected:
+        struct SelectionGroups
+        {
+            std::map<std::string, MriSelectionGroupHandle> subsets;
+            std::set<std::string> names;
+            std::map<std::string, std::vector<MriGeoObjectHandle>> propertyMeshes;
+        };
+
         MriGeoPluginResult _MakeGeoEntity(GeoData &Geom, 
                 MriGeoEntityHandle &Entity, 
                 std::string label, 
                 const std::vector<int> &frames,
-                bool createFaceSelectionGroups);
+                bool createFaceSelectionGroups,
+                bool createMaterialSelectionGroups,
+                bool createCustomSelectionGroups,
+                const std::string &propertyGroupName,
+                SelectionGroups &selectionGroups);
+
+        void _MakePropertySelectionGroups(MriGeoEntityHandle Entity, SelectionGroups &selectionGroups);
         
         static void _GetFrameList(const std::string &frameString, 
                 std::vector<int> &frames);
@@ -97,7 +112,10 @@ class UsdReader
                 bool &conformToMariY,
                 bool& keepCentered,
                 bool& includeInvisible,
-                bool& createFaceSelectionGroups);
+                bool& createFaceSelectionGroups,
+                bool& createMaterialSelectionGroups,
+                bool& createCustomSelectionGroups,
+                std::string& selectionGroupProperty);
 
         void _SaveMetadata(
                 MriGeoEntityHandle &Entity,
@@ -108,7 +126,6 @@ class UsdReader
         const char*                                     _fileName;
         const PluginHosts*                              _pluginHosts;
         std::vector<std::string>                        _log;
-        std::map<std::string, MriSelectionGroupHandle>  _selectionGroups;
         bool                                            m_upAxisIsY;
         std::unique_ptr<DiagnosticDelegate>             _diagnosticDelegate;
         static std::string                              kNoUvSetFoundStr;
