@@ -836,7 +836,7 @@ MriGeoPluginResult UsdReader::_MakeGeoEntity(GeoData &Geom, MriGeoEntityHandle &
         CHECK_RESULT(_pluginHosts->geoReaderHost.addFacesToSelectionGroup(Entity, FaceSelection, MeshObject, Geom.GetFaceSelectionIndices(), Geom.GetNumFaceVertexCounts()));
     }
 
-    // 6. Add face selection groups from GeomSubsets.
+    // Add face selection groups from GeomSubsets.
     // Groups are shared by name, so a "skin" subset on several meshes ends up in one "skin" group,
     // and all subsets bound to the same material end up in that material's group.
     for (const auto& subset : Geom.GetFaceSubsets())
