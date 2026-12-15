@@ -203,6 +203,24 @@ MriGeoPluginResult getSettings(MriUserItemHandle SettingsHandle,
     CreateFaceSelectionGroupsValue.m_Int = 0;
     pluginHosts.geoReaderHost.setAttribute(SettingsHandle, "Create Face Selection Group per mesh", &CreateFaceSelectionGroupsValue);
 
+    // Include CreateMaterialSelectionGroups
+    MriAttributeValue CreateMaterialSelectionGroupsValue;
+    CreateMaterialSelectionGroupsValue.m_Type = MRI_ATTR_BOOL;
+    CreateMaterialSelectionGroupsValue.m_Int = 0;
+    pluginHosts.geoReaderHost.setAttribute(SettingsHandle, "Create Selection Groups for Material Bindings", &CreateMaterialSelectionGroupsValue);
+
+    // Include CreateCustomSelectionGroups
+    MriAttributeValue CreateCustomSelectionGroupsValue;
+    CreateCustomSelectionGroupsValue.m_Type = MRI_ATTR_BOOL;
+    CreateCustomSelectionGroupsValue.m_Int = 0;
+    pluginHosts.geoReaderHost.setAttribute(SettingsHandle, "Create Selection Groups for Custom Geo Subsets", &CreateCustomSelectionGroupsValue);
+
+    // Selection Group Property
+    MriAttributeValue SelectionGroupPropertyValue;
+    SelectionGroupPropertyValue.m_Type = MRI_ATTR_STRING;
+    SelectionGroupPropertyValue.m_pString = "";
+    pluginHosts.geoReaderHost.setAttribute(SettingsHandle, "Selection Group Property", &SelectionGroupPropertyValue);
+
     return res;
 }
 

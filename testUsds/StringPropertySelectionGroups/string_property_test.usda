@@ -1,0 +1,83 @@
+#usda 1.0
+(
+    defaultPrim = "Root"
+    upAxis = "Y"
+)
+
+# Load with Selection Group Property = partType. Expect groups "metal" (Bolt, Plate) and "wood" (Handle).
+# Load with Selection Group Property = primvars:partType for the same groups.
+# Bolt inherits the root primvar, Plate uses one string and Handle uses an indexed array.
+def Xform "Root" (
+    kind = "component"
+)
+{
+    string primvars:partType = "metal"
+
+    def Mesh "Bolt"
+    {
+        custom string partType = "metal"
+        int[] faceVertexCounts = [4, 4]
+        int[] faceVertexIndices = [0, 1, 4, 3, 1, 2, 5, 4]
+        point3f[] points = [(0, 0, 0), (1, 0, 0), (2, 0, 0), (0, 1, 0), (1, 1, 0), (2, 1, 0)]
+        texCoord2f[] primvars:st = [(0, 0), (0.5, 0), (1, 0), (0, 1), (0.5, 1), (1, 1)] (
+            interpolation = "vertex"
+        )
+    }
+    def Mesh "Plate"
+    {
+        custom string partType = "metal"
+        string[] primvars:partType = ["metal"]
+        int[] faceVertexCounts = [4, 4]
+        int[] faceVertexIndices = [0, 1, 4, 3, 1, 2, 5, 4]
+        point3f[] points = [(3, 0, 0), (4, 0, 0), (5, 0, 0), (3, 1, 0), (4, 1, 0), (5, 1, 0)]
+        texCoord2f[] primvars:st = [(0, 0), (0.5, 0), (1, 0), (0, 1), (0.5, 1), (1, 1)] (
+            interpolation = "vertex"
+        )
+    }
+    def Mesh "Handle"
+    {
+        custom string partType = "wood"
+        string[] primvars:partType = ["metal", "wood"]
+        int[] primvars:partType:indices = [1]
+        int[] faceVertexCounts = [4, 4]
+        int[] faceVertexIndices = [0, 1, 4, 3, 1, 2, 5, 4]
+        point3f[] points = [(6, 0, 0), (7, 0, 0), (8, 0, 0), (6, 1, 0), (7, 1, 0), (8, 1, 0)]
+        texCoord2f[] primvars:st = [(0, 0), (0.5, 0), (1, 0), (0, 1), (0.5, 1), (1, 1)] (
+            interpolation = "vertex"
+        )
+    }
+    def Mesh "NoProperty"
+    {
+        string[] primvars:partType = ["metal", "wood"] (
+            interpolation = "uniform"
+        )
+        int[] faceVertexCounts = [4, 4]
+        int[] faceVertexIndices = [0, 1, 4, 3, 1, 2, 5, 4]
+        point3f[] points = [(9, 0, 0), (10, 0, 0), (11, 0, 0), (9, 1, 0), (10, 1, 0), (11, 1, 0)]
+        texCoord2f[] primvars:st = [(0, 0), (0.5, 0), (1, 0), (0, 1), (0.5, 1), (1, 1)] (
+            interpolation = "vertex"
+        )
+    }
+    def Mesh "WrongType"
+    {
+        custom int partType = 3
+        int primvars:partType = 3
+        int[] faceVertexCounts = [4, 4]
+        int[] faceVertexIndices = [0, 1, 4, 3, 1, 2, 5, 4]
+        point3f[] points = [(12, 0, 0), (13, 0, 0), (14, 0, 0), (12, 1, 0), (13, 1, 0), (14, 1, 0)]
+        texCoord2f[] primvars:st = [(0, 0), (0.5, 0), (1, 0), (0, 1), (0.5, 1), (1, 1)] (
+            interpolation = "vertex"
+        )
+    }
+    def Mesh "EmptyValue"
+    {
+        custom string partType = ""
+        string primvars:partType = ""
+        int[] faceVertexCounts = [4, 4]
+        int[] faceVertexIndices = [0, 1, 4, 3, 1, 2, 5, 4]
+        point3f[] points = [(15, 0, 0), (16, 0, 0), (17, 0, 0), (15, 1, 0), (16, 1, 0), (17, 1, 0)]
+        texCoord2f[] primvars:st = [(0, 0), (0.5, 0), (1, 0), (0, 1), (0.5, 1), (1, 1)] (
+            interpolation = "vertex"
+        )
+    }
+}
