@@ -432,7 +432,7 @@ class UsdLoaderWidget(widgets.QWidget):
 
         self.selection_group_property_label = widgets.QLabel("Selection Group Property")
         self.selection_group_property_edit = widgets.QLineEdit()
-        self.selection_group_property_edit.setText(os.getenv("MARI_USD_SELECITON_GROUP_PROPERTY", ""))
+        self.selection_group_property_edit.setText(os.getenv("MARI_USD_SELECTION_GROUP_PROPERTY", ""))
         self.selection_group_property_edit.setPlaceholderText("Property or primvar name")
         self.selection_group_property_edit.setToolTip(
             "Enter a string property name or a constant string primvar such as primvars:partType.\n"
