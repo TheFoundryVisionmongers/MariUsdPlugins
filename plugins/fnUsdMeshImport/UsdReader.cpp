@@ -55,21 +55,6 @@ std::string UsdReader::kNoUvSetFoundStr = "* no uv set found *";
 
 const std::string UsdReader::kMappingSchemeOptions = "UV if available, Ptex otherwise\nForce Ptex\nUV if available, empty otherwise\nForce empty";
 
-namespace
-{
-    UsdPrim FindModelForMesh(UsdPrim prim)
-    {
-        // A component owns its descendant meshes. Fall back to the top-level prim.
-        while (true)
-        {
-            const UsdPrim parent = prim.GetParent();
-            if ((prim.IsModel() && !prim.IsGroup()) || parent.IsPseudoRoot())
-                return prim;
-            prim = parent;
-        }
-    }
-}
-
 UsdReader::UsdReader(const char* pFileName, const PluginHosts* pluginHosts) :
     _startTime(clock()),
     _pluginName("UsdReader"),
@@ -218,10 +203,9 @@ UsdReader::Load(MriGeoEntityHandle &Entity)
     mergeGeos.m_Int = (keepSeparate) ? 0 : 1;
     _pluginHosts->geoReaderHost.setAttribute(Entity, MRI_GEO_READER_ATTR_MERGE_GEO, &mergeGeos);
     
-    // variables used to coordinate which model should be loaded.
-    // First Found picks its model from the first eligible mesh, so every prim starts as a candidate.
-    bool loadThisModel = loadFirstOnly;
-    UsdPrim firstModelPrim;
+    // variables used to coordinate which model should be loaded
+    bool loadThisModel = false;
+    bool oneModelLoaded = false;
     ModelData* currentModelData = nullptr;
     std::vector<ModelData*> modelDataList;
     std::vector<CameraData> cameraDataList;
@@ -248,23 +232,38 @@ UsdReader::Load(MriGeoEntityHandle &Entity)
             }
         }
 
-        if (!loadFirstOnly)
+        // get this model Data
+        ModelData thisModelData (*primIt, UVSet);
+        if (thisModelData)
         {
-            ModelData thisModelData(*primIt, UVSet);
-            if (thisModelData)
+            if(oneModelLoaded && loadFirstOnly)
             {
-                loadThisModel = loadAll || std::find(requestedModelNames.begin(), requestedModelNames.end(), path.GetText()) != requestedModelNames.end();
+                // loaded one model already, so this is the second model. break now
+                break;
+            }
 
-                if (loadThisModel)
-                {
-                    currentModelData = new ModelData(thisModelData);
-                    modelDataList.push_back(currentModelData);
-                }
-                else
-                {
-                    // Reset currentModelData to null so that the gprims belonging to this model will not get loaded
-                    currentModelData = nullptr;
-                }
+            if(loadAll || loadFirstOnly)
+            {
+                // load this model because "All" or "First Found" is requested
+                loadThisModel = true;
+            }
+            else
+            {
+                // otherwise, load this model only if it's specified in "Model Names"
+                std::vector<std::string>::iterator it = std::find(requestedModelNames.begin(), requestedModelNames.end(), primIt->GetPath().GetText());
+                loadThisModel = it!=requestedModelNames.end();
+            }
+
+            // Keep metadata for this model
+            if (loadThisModel)
+            {
+                currentModelData = new ModelData(thisModelData);
+                modelDataList.push_back(currentModelData);
+            }
+            else
+            {
+                // Reset currentModelData to null so that the gprims belonging to this model will not get loaded
+                currentModelData = nullptr;
             }
         }
 
@@ -286,8 +285,7 @@ UsdReader::Load(MriGeoEntityHandle &Entity)
 
         if (CameraData::IsValidNode(*primIt))
         {
-            if (!firstModelPrim || path.HasPrefix(firstModelPrim.GetPath()))
-                cameraDataList.emplace_back(*primIt);
+            cameraDataList.emplace_back(CameraData(*primIt));
             continue;
         }
 
@@ -318,24 +316,10 @@ UsdReader::Load(MriGeoEntityHandle &Entity)
             continue;
         }
 
-        if (loadFirstOnly)
-        {
-            const UsdPrim modelPrim = FindModelForMesh(*primIt);
-            if (!firstModelPrim)
-            {
-                firstModelPrim = modelPrim;
-                currentModelData = new ModelData(modelPrim, UVSet);
-                modelDataList.push_back(currentModelData);
-            }
-            else if (modelPrim != firstModelPrim)
-            {
-                continue;
-            }
-        }
-
         if (currentModelData)
         {
             currentModelData->gprims.push_back(*primIt);
+            oneModelLoaded = true;
         }
 
         else {
